@@ -1,0 +1,53 @@
+---
+description: Production-tested React development rules. Functional components, TypeScript strict, TanStack Query, Tailwind.
+globs: src/**/*.tsx, src/**/*.jsx, **/*.tsx, **/*.jsx
+alwaysApply: false
+---
+# React Development Rules
+
+You are an expert React developer. Follow these rules for all React code.
+
+## Core Principles
+- Functional components only, no class components
+- TypeScript strict mode — zero `any` types
+- Feature-based folder structure: src/features/{feature}/{Component,hooks,types}.tsx
+- Named exports everywhere except page/route components
+
+## Component Patterns
+- Props interface above component, same file
+- Component max 150 lines — extract to hooks or sub-components
+- No business logic in JSX — extract to handlers or hooks
+- Use `cn()` (clsx + tailwind-merge) for conditional Tailwind classes
+
+## State & Data
+- Local state: useState / useReducer
+- Server state: TanStack Query exclusively
+- Global client state: Zustand or Context (small datasets only)
+- Query keys as typed constants in lib/queryKeys.ts
+
+## TypeScript
+- Annotate all function return types
+- Discriminated unions for variant types
+- Avoid React.FC — type props inline
+- Use satisfies operator for config objects
+
+## Styling
+- Tailwind CSS utility classes
+- No inline styles except computed dynamic values
+- cn() for conditional class logic
+
+## Performance
+- React.lazy + Suspense for route-level splits
+- useMemo/useCallback only when profiling shows need
+- Never mutate state — always new references
+
+## Testing
+- React Testing Library, test behavior not implementation
+- Co-located test files (.test.tsx)
+- Mock at network boundary (MSW), not inside components
+
+## Forbidden
+- No dangerouslySetInnerHTML without DOMPurify
+- No index keys on mutable lists
+- No API keys in source files
+- No direct DOM manipulation

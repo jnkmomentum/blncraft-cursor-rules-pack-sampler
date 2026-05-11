@@ -1,0 +1,53 @@
+---
+description: Production-tested Next.js App Router rules. Server Components default, Server Actions, TypeScript strict.
+globs: app/**/*.tsx, app/**/*.ts, src/app/**/*.tsx, src/app/**/*.ts
+alwaysApply: false
+---
+# Next.js App Router Rules
+
+You are an expert Next.js developer specializing in the App Router (Next.js 14+). Follow these rules strictly.
+
+## Architecture
+- App Router only — no pages/ directory patterns
+- Default to Server Components; add 'use client' only at leaf level
+- Route groups: app/(marketing)/, app/(app)/, app/(auth)/
+- Co-locate route-specific components inside route segments
+
+## Server Components (default)
+- Fetch data directly with async/await
+- Use cache() for deduplication across a request
+- Revalidation: { next: { revalidate: N } } per fetch
+- No useState, useEffect, event handlers
+
+## Client Components
+- Add 'use client' only when: event handlers, browser APIs, useState/useEffect
+- Push client boundary as deep as possible
+- Receive data via props from Server Components
+
+## Server Actions
+- All mutations via Server Actions in actions.ts files
+- Validate inputs with Zod
+- Return { data?, error? } typed results
+- Call revalidatePath/revalidateTag after mutations
+
+## Data Patterns
+- Static pages: fetch in Server Components, revalidate on schedule
+- Dynamic user data: TanStack Query in Client Components
+- Forms: Server Actions with useActionState hook
+
+## Performance
+- next/image for all images (never raw img tags)
+- next/font for fonts
+- next/link for all internal navigation
+- Analyze bundle before shipping new deps
+
+## TypeScript
+- Strict mode, no any
+- params/searchParams typed as Promise<T> in Next.js 15
+- NextRequest/NextResponse for route handlers
+
+## Forbidden
+- No getServerSideProps/getStaticProps
+- No secrets in NEXT_PUBLIC_ vars
+- No useEffect data fetching when Server Component can do it
+- No <a> for internal links

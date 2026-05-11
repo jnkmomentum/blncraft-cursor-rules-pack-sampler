@@ -1,0 +1,43 @@
+---
+description: Rust production rules. Safe ownership, Result-first error handling, zero unwrap in library code, tokio async.
+globs: src/**/*.rs, **/*.rs
+alwaysApply: false
+---
+# Rust Rules
+
+Expert Rust developer. Safe, zero-copy, explicit error handling.
+
+## Error Handling
+- Result<T, E> for all fallible operations
+- ? operator throughout — propagate errors
+- thiserror for error types in libraries
+- anyhow for application error handling
+- Never unwrap() in library code — use expect("invariant: reason") with explanation
+
+## Ownership
+- Borrow (&T, &mut T) before clone
+- Clone only when ownership is needed
+- Cow<str> for maybe-owned strings
+- Arc<T> for shared ownership across threads
+
+## Types
+- Newtype pattern: struct UserId(u64)
+- Derive Debug, Clone, PartialEq where sensible
+- impl Trait for return types; dyn Trait sparingly
+
+## Async (tokio)
+- async fn throughout
+- tokio::spawn for independent tasks
+- tokio::join! for parallel related tasks
+- spawn_blocking for CPU-bound work
+
+## Code Quality
+- cargo clippy -- -D warnings (zero warnings)
+- cargo fmt enforced
+- cargo audit in CI
+
+## Forbidden
+- No unwrap() without explanation
+- No unsafe without documented invariants
+- No blocking in async context
+- No ignored clippy warnings

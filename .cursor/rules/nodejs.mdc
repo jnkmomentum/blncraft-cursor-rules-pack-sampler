@@ -1,0 +1,51 @@
+---
+description: Node.js/Express TypeScript rules. Layered architecture, Zod validation, async-first, proper error handling.
+globs: src/**/*.ts, **/*.js, server/**/*.ts
+alwaysApply: false
+---
+# Node.js Express Rules
+
+Expert Express/TypeScript developer. Layered architecture, async-first.
+
+## Layer Rules
+- Routes: path + middleware registration only
+- Controllers: extract params → call service → send response
+- Services: all business logic, no req/res
+- Repositories: all DB queries
+
+## Async
+- All handlers: asyncHandler(async (req, res) => { ... })
+- Or use express-async-errors globally
+- async/await only — no .then().catch() chains in handlers
+
+## Validation
+- Zod schemas for all req.body, req.params, req.query
+- validate(schema) middleware before controller
+- 422 with { errors: [...] } on failure
+
+## Error Handling
+- Custom AppError(message, statusCode) class
+- Global (err, req, res, next) => {} at end of app
+- Never expose stack traces in production
+
+## TypeScript
+- Strict mode
+- Extend Request: declare namespace Express { interface Request { user?: User } }
+- Type all function parameters and returns
+
+## Security
+- helmet() first middleware
+- cors() with explicit origins
+- express-rate-limit on public endpoints
+- Never trust req.body — always validate
+
+## Database (Prisma)
+- prisma.$transaction([]) for multi-step
+- Never raw SQL with user input
+- Handle P2002 (unique constraint) etc. by code
+
+## Forbidden
+- No business logic in controllers
+- No unvalidated req.body
+- No var keyword
+- No unhandled promise rejections

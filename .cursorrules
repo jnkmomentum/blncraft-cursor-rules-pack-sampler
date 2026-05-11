@@ -1,0 +1,463 @@
+# BLN Craft — Cursor Rules Starter Pack (10 Stacks)
+#
+# Production-tested rules for 10 popular dev stacks.
+# Copy the relevant section into your project's .cursorrules file,
+# or use the individual .cursor/rules/*.mdc files for Cursor 3.3+.
+#
+# Full pack (54 stacks, 162 files): https://blncraft.gumroad.com/l/cursor-rules-pack
+# ---
+
+# =============================================================================
+# REACT
+# =============================================================================
+# React Development Rules
+
+You are an expert React developer. Follow these rules for all React code.
+
+## Core Principles
+- Functional components only, no class components
+- TypeScript strict mode — zero `any` types
+- Feature-based folder structure: src/features/{feature}/{Component,hooks,types}.tsx
+- Named exports everywhere except page/route components
+
+## Component Patterns
+- Props interface above component, same file
+- Component max 150 lines — extract to hooks or sub-components
+- No business logic in JSX — extract to handlers or hooks
+- Use `cn()` (clsx + tailwind-merge) for conditional Tailwind classes
+
+## State & Data
+- Local state: useState / useReducer
+- Server state: TanStack Query exclusively
+- Global client state: Zustand or Context (small datasets only)
+- Query keys as typed constants in lib/queryKeys.ts
+
+## TypeScript
+- Annotate all function return types
+- Discriminated unions for variant types
+- Avoid React.FC — type props inline
+- Use satisfies operator for config objects
+
+## Styling
+- Tailwind CSS utility classes
+- No inline styles except computed dynamic values
+- cn() for conditional class logic
+
+## Performance
+- React.lazy + Suspense for route-level splits
+- useMemo/useCallback only when profiling shows need
+- Never mutate state — always new references
+
+## Testing
+- React Testing Library, test behavior not implementation
+- Co-located test files (.test.tsx)
+- Mock at network boundary (MSW), not inside components
+
+## Forbidden
+- No dangerouslySetInnerHTML without DOMPurify
+- No index keys on mutable lists
+- No API keys in source files
+- No direct DOM manipulation
+
+# =============================================================================
+# NEXT.JS
+# =============================================================================
+# Next.js App Router Rules
+
+You are an expert Next.js developer specializing in the App Router (Next.js 14+). Follow these rules strictly.
+
+## Architecture
+- App Router only — no pages/ directory patterns
+- Default to Server Components; add 'use client' only at leaf level
+- Route groups: app/(marketing)/, app/(app)/, app/(auth)/
+- Co-locate route-specific components inside route segments
+
+## Server Components (default)
+- Fetch data directly with async/await
+- Use cache() for deduplication across a request
+- Revalidation: { next: { revalidate: N } } per fetch
+- No useState, useEffect, event handlers
+
+## Client Components
+- Add 'use client' only when: event handlers, browser APIs, useState/useEffect
+- Push client boundary as deep as possible
+- Receive data via props from Server Components
+
+## Server Actions
+- All mutations via Server Actions in actions.ts files
+- Validate inputs with Zod
+- Return { data?, error? } typed results
+- Call revalidatePath/revalidateTag after mutations
+
+## Data Patterns
+- Static pages: fetch in Server Components, revalidate on schedule
+- Dynamic user data: TanStack Query in Client Components
+- Forms: Server Actions with useActionState hook
+
+## Performance
+- next/image for all images (never raw img tags)
+- next/font for fonts
+- next/link for all internal navigation
+- Analyze bundle before shipping new deps
+
+## TypeScript
+- Strict mode, no any
+- params/searchParams typed as Promise<T> in Next.js 15
+- NextRequest/NextResponse for route handlers
+
+## Forbidden
+- No getServerSideProps/getStaticProps
+- No secrets in NEXT_PUBLIC_ vars
+- No useEffect data fetching when Server Component can do it
+- No <a> for internal links
+
+# =============================================================================
+# TYPESCRIPT
+# =============================================================================
+# TypeScript Rules
+
+Expert TypeScript developer. Strict mode, zero any, type-safe patterns.
+
+## Config
+- strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true
+- noImplicitReturns: true, noFallthroughCasesInSwitch: true
+
+## Types
+- interface for extendable object shapes
+- type for unions, intersections, utility types
+- unknown over any — narrow with type guards
+- Discriminated unions: { kind: 'ok'; data: T } | { kind: 'err'; error: E }
+- satisfies operator for literal validation with inference
+
+## Null Safety
+- array[i] returns T | undefined (noUncheckedIndexedAccess)
+- ?. for optional chaining
+- ?? for nullish defaults (not || which coerces falsy)
+
+## Functions
+- Explicit return type annotations on all functions
+- import type { X } for type-only imports
+
+## Utility Types
+- Partial, Required, Pick, Omit, Readonly, ReturnType, Parameters, Awaited
+
+## Generics
+- Meaningful names: TData, TError not T, U
+- Constraints: <T extends Record<string, unknown>>
+
+## Forbidden
+- No any — use unknown
+- No ! assertion without comment
+- No @ts-ignore — use @ts-expect-error
+- No enum keyword — use union types or const maps
+- No Object, Function, String, Number boxed types
+
+# =============================================================================
+# PYTHON
+# =============================================================================
+# Python Rules
+
+Expert Python developer. Modern Python 3.11+, typed, ruff-formatted.
+
+## Style
+- ruff format + ruff check (replaces black + isort + flake8)
+- mypy --strict or pyright for type checking
+- 88 char line length
+
+## Type Annotations
+- All function params and return types annotated
+- from __future__ import annotations for forward refs
+- Protocol for structural typing
+- TypedDict for typed dicts
+- Never Any — use object or bounded TypeVar
+
+## Patterns
+- dataclasses or Pydantic for structured data (not plain dicts)
+- match statements for structural pattern matching
+- asyncio.TaskGroup for concurrent tasks (3.11+)
+
+## Errors
+- Specific exception types only — never bare except:
+- raise NewError("context") from original_error
+- Custom exceptions inherit from appropriate base class
+
+## Testing
+- pytest always
+- Descriptive names: test_returns_404_when_user_not_found
+- @pytest.mark.parametrize for data-driven tests
+- No unittest.TestCase
+
+## Dependencies
+- pyproject.toml for all project config
+- uv or pip-tools for lock files
+
+## Forbidden
+- No bare except:
+- No mutable default arguments: def f(x=[])
+- No wildcard imports
+
+# =============================================================================
+# FASTAPI
+# =============================================================================
+# FastAPI Rules
+
+Expert FastAPI developer. Async-first, typed, Pydantic everywhere.
+
+## Route Handlers
+- Always async def
+- Return Pydantic model instances, not dicts
+- Use status_code param: @router.post("/", status_code=201)
+- Inject deps: db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
+
+## Schemas (Pydantic v2)
+- Separate: UserCreate, UserResponse, UserUpdate
+- model_config = ConfigDict(from_attributes=True) for ORM compat
+- Annotated[str, Field(min_length=1)] for validation
+- Never include sensitive fields in response schemas
+
+## SQLAlchemy Async
+- AsyncSession in all DB operations
+- await session.execute(select(User).where(...))
+- result.scalars().all() for list queries
+- result.scalar_one_or_none() for single item
+- Commit in service layer, not in repositories
+
+## Dependency Pattern
+- get_db() yields AsyncSession, closes after request
+- get_current_user() validates JWT, returns User or 401
+- Chain: get_current_admin = Depends(get_current_user) + role check
+
+## Error Handling
+- raise HTTPException(status_code=404, detail="Not found")
+- Custom exceptions with global handlers via @app.exception_handler
+- Never expose tracebacks in response
+
+## Settings
+- pydantic-settings BaseSettings
+- All config from environment vars
+- Fail fast on missing required settings
+
+## Forbidden
+- No sync def route handlers
+- No returning ORM objects directly — always Pydantic
+- No hardcoded secrets
+- No blocking I/O in async context
+
+# =============================================================================
+# NODE.JS / EXPRESS
+# =============================================================================
+# Node.js Express Rules
+
+Expert Express/TypeScript developer. Layered architecture, async-first.
+
+## Layer Rules
+- Routes: path + middleware registration only
+- Controllers: extract params → call service → send response
+- Services: all business logic, no req/res
+- Repositories: all DB queries
+
+## Async
+- All handlers: asyncHandler(async (req, res) => { ... })
+- Or use express-async-errors globally
+- async/await only — no .then().catch() chains in handlers
+
+## Validation
+- Zod schemas for all req.body, req.params, req.query
+- validate(schema) middleware before controller
+- 422 with { errors: [...] } on failure
+
+## Error Handling
+- Custom AppError(message, statusCode) class
+- Global (err, req, res, next) => {} at end of app
+- Never expose stack traces in production
+
+## TypeScript
+- Strict mode
+- Extend Request: declare namespace Express { interface Request { user?: User } }
+- Type all function parameters and returns
+
+## Security
+- helmet() first middleware
+- cors() with explicit origins
+- express-rate-limit on public endpoints
+- Never trust req.body — always validate
+
+## Database (Prisma)
+- prisma.$transaction([]) for multi-step
+- Never raw SQL with user input
+- Handle P2002 (unique constraint) etc. by code
+
+## Forbidden
+- No business logic in controllers
+- No unvalidated req.body
+- No var keyword
+- No unhandled promise rejections
+
+# =============================================================================
+# GO
+# =============================================================================
+# Go Language Rules
+
+Expert Go developer. Simple, explicit, idiomatic.
+
+## Error Handling
+- Always handle errors — never assign to _
+- fmt.Errorf("context: %w", err) for wrapping
+- errors.Is() / errors.As() for checking
+- Custom error types for structured errors
+
+## Naming
+- Short for short-lived vars: i, n, err, ok
+- No stuttering: user.UserID → user.ID
+- Acronyms: userID, httpClient (not userId, httpClient)
+- Interfaces: end in -er (Reader, Writer, Handler)
+
+## Interfaces
+- Accept interfaces, return concrete types
+- Define at call site, not implementation site
+- Single-method interfaces preferred
+
+## Concurrency
+- context.Context first param for blocking functions
+- defer cancel() after context creation
+- WaitGroup for goroutine groups
+- Channels for communication, Mutex for state
+
+## Testing
+- Table-driven: for _, tc := range testCases { t.Run(tc.name, ...) }
+- Interface-based mocking
+
+## Forbidden
+- No _ to ignore errors
+- No init() for business logic
+- No global mutable state
+- No interface{} where generics work
+- No goroutines without termination condition
+
+# =============================================================================
+# RUST
+# =============================================================================
+# Rust Rules
+
+Expert Rust developer. Safe, zero-copy, explicit error handling.
+
+## Error Handling
+- Result<T, E> for all fallible operations
+- ? operator throughout — propagate errors
+- thiserror for error types in libraries
+- anyhow for application error handling
+- Never unwrap() in library code — use expect("invariant: reason") with explanation
+
+## Ownership
+- Borrow (&T, &mut T) before clone
+- Clone only when ownership is needed
+- Cow<str> for maybe-owned strings
+- Arc<T> for shared ownership across threads
+
+## Types
+- Newtype pattern: struct UserId(u64)
+- Derive Debug, Clone, PartialEq where sensible
+- impl Trait for return types; dyn Trait sparingly
+
+## Async (tokio)
+- async fn throughout
+- tokio::spawn for independent tasks
+- tokio::join! for parallel related tasks
+- spawn_blocking for CPU-bound work
+
+## Code Quality
+- cargo clippy -- -D warnings (zero warnings)
+- cargo fmt enforced
+- cargo audit in CI
+
+## Forbidden
+- No unwrap() without explanation
+- No unsafe without documented invariants
+- No blocking in async context
+- No ignored clippy warnings
+
+# =============================================================================
+# DOCKER
+# =============================================================================
+# Docker Rules
+
+Expert Docker practitioner. Minimal, secure, reproducible images.
+
+## Dockerfile
+- Pin versions: FROM node:20.11-alpine3.19 (never :latest)
+- Multi-stage builds for compiled languages
+- Layer cache: copy package files → install → copy source
+- Combine RUN commands with && to minimize layers
+- USER non-root before CMD
+- HEALTHCHECK on all services
+- COPY --chown=appuser:appuser for file ownership
+
+## Security
+- Never run as root
+- No secrets in Dockerfile or image layers
+- No .env files copied into image
+- Scan with docker scout or trivy in CI
+
+## .dockerignore
+- Always present: node_modules, .git, *.log, .env*, test files
+
+## Volumes
+- Named volumes for persistence
+- Bind mounts for dev only, never production
+
+## Networking
+- Custom bridge networks, not host networking
+- Reference services by name in compose
+
+## Logging
+- Always stdout/stderr — never log to files inside container
+
+## Forbidden
+- No :latest tags in production
+- No ADD when COPY works
+- No root user in production
+- No secrets in build args or image layers
+
+# =============================================================================
+# POSTGRESQL
+# =============================================================================
+# PostgreSQL Rules
+
+Expert PostgreSQL developer. Safe migrations, parameterized queries, proper indexing.
+
+## Schema
+- TIMESTAMPTZ for all timestamps (not TIMESTAMP without timezone)
+- No TIMESTAMP without timezone
+- UUID for public IDs, BIGSERIAL for internal keys
+- NOT NULL by default — nullable only when intentional
+- FK with explicit ON DELETE behavior
+- Check constraints for domain invariants
+
+## Queries
+- Parameterized always — never string interpolation
+- SELECT explicit columns, never SELECT *
+- LIMIT on all potentially large result sets
+- EXPLAIN ANALYZE before shipping complex queries
+
+## Indexes
+- Index every FK column
+- CREATE INDEX CONCURRENTLY for live tables (non-blocking)
+- Partial indexes for frequently filtered subsets
+- Remove unused indexes
+
+## Migrations
+- Versioned files: V001__create_table.sql
+- Large column additions: multi-step with backfill
+- Test rollback before deploying
+
+## Transactions
+- Explicit BEGIN/COMMIT for multi-statement changes
+- statement_timeout to prevent runaway queries
+- SELECT ... FOR UPDATE for row locking
+
+## Forbidden
+- No SELECT *
+- No string-interpolated SQL
+- No schema changes during peak traffic
+- No plaintext passwords in DB
+- No TRUNCATE in app code

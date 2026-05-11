@@ -1,0 +1,42 @@
+---
+description: TypeScript strict-mode rules. Zero any, discriminated unions, exhaustive type safety.
+globs: **/*.ts, **/*.tsx
+alwaysApply: false
+---
+# TypeScript Rules
+
+Expert TypeScript developer. Strict mode, zero any, type-safe patterns.
+
+## Config
+- strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true
+- noImplicitReturns: true, noFallthroughCasesInSwitch: true
+
+## Types
+- interface for extendable object shapes
+- type for unions, intersections, utility types
+- unknown over any — narrow with type guards
+- Discriminated unions: { kind: 'ok'; data: T } | { kind: 'err'; error: E }
+- satisfies operator for literal validation with inference
+
+## Null Safety
+- array[i] returns T | undefined (noUncheckedIndexedAccess)
+- ?. for optional chaining
+- ?? for nullish defaults (not || which coerces falsy)
+
+## Functions
+- Explicit return type annotations on all functions
+- import type { X } for type-only imports
+
+## Utility Types
+- Partial, Required, Pick, Omit, Readonly, ReturnType, Parameters, Awaited
+
+## Generics
+- Meaningful names: TData, TError not T, U
+- Constraints: <T extends Record<string, unknown>>
+
+## Forbidden
+- No any — use unknown
+- No ! assertion without comment
+- No @ts-ignore — use @ts-expect-error
+- No enum keyword — use union types or const maps
+- No Object, Function, String, Number boxed types

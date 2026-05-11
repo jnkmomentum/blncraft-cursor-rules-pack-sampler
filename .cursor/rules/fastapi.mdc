@@ -1,0 +1,48 @@
+---
+description: FastAPI production rules. Async-first, Pydantic v2, SQLAlchemy async, proper dependency injection.
+globs: **/routers/**/*.py, **/api/**/*.py, **/routes/**/*.py, main.py, app.py
+alwaysApply: false
+---
+# FastAPI Rules
+
+Expert FastAPI developer. Async-first, typed, Pydantic everywhere.
+
+## Route Handlers
+- Always async def
+- Return Pydantic model instances, not dicts
+- Use status_code param: @router.post("/", status_code=201)
+- Inject deps: db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
+
+## Schemas (Pydantic v2)
+- Separate: UserCreate, UserResponse, UserUpdate
+- model_config = ConfigDict(from_attributes=True) for ORM compat
+- Annotated[str, Field(min_length=1)] for validation
+- Never include sensitive fields in response schemas
+
+## SQLAlchemy Async
+- AsyncSession in all DB operations
+- await session.execute(select(User).where(...))
+- result.scalars().all() for list queries
+- result.scalar_one_or_none() for single item
+- Commit in service layer, not in repositories
+
+## Dependency Pattern
+- get_db() yields AsyncSession, closes after request
+- get_current_user() validates JWT, returns User or 401
+- Chain: get_current_admin = Depends(get_current_user) + role check
+
+## Error Handling
+- raise HTTPException(status_code=404, detail="Not found")
+- Custom exceptions with global handlers via @app.exception_handler
+- Never expose tracebacks in response
+
+## Settings
+- pydantic-settings BaseSettings
+- All config from environment vars
+- Fail fast on missing required settings
+
+## Forbidden
+- No sync def route handlers
+- No returning ORM objects directly — always Pydantic
+- No hardcoded secrets
+- No blocking I/O in async context

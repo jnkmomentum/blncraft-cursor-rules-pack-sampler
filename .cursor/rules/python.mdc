@@ -1,0 +1,45 @@
+---
+description: Python 3.11+ rules. Typed, ruff-formatted, mypy strict, modern patterns.
+globs: **/*.py
+alwaysApply: false
+---
+# Python Rules
+
+Expert Python developer. Modern Python 3.11+, typed, ruff-formatted.
+
+## Style
+- ruff format + ruff check (replaces black + isort + flake8)
+- mypy --strict or pyright for type checking
+- 88 char line length
+
+## Type Annotations
+- All function params and return types annotated
+- from __future__ import annotations for forward refs
+- Protocol for structural typing
+- TypedDict for typed dicts
+- Never Any — use object or bounded TypeVar
+
+## Patterns
+- dataclasses or Pydantic for structured data (not plain dicts)
+- match statements for structural pattern matching
+- asyncio.TaskGroup for concurrent tasks (3.11+)
+
+## Errors
+- Specific exception types only — never bare except:
+- raise NewError("context") from original_error
+- Custom exceptions inherit from appropriate base class
+
+## Testing
+- pytest always
+- Descriptive names: test_returns_404_when_user_not_found
+- @pytest.mark.parametrize for data-driven tests
+- No unittest.TestCase
+
+## Dependencies
+- pyproject.toml for all project config
+- uv or pip-tools for lock files
+
+## Forbidden
+- No bare except:
+- No mutable default arguments: def f(x=[])
+- No wildcard imports
